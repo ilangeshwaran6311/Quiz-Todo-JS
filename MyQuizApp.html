@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+        .questions{
+            text-align: center;
+            max-width: 400px;
+            border: 2px solid blanchedalmond;
+            border-radius: 3px;
+            padding: 20px;
+            margin: 30px auto;
+        }
+        .nxt-btn{
+            background-color: papayawhip;
+            color: black;
+            padding: 10px;
+            width: 100%;
+            margin: 10px auto;
+            border-radius: 4px;
+        }
+        .btn{
+            background-color: papayawhip;
+            color: black;
+            padding: 10px;
+            width: 100%;
+            margin: 10px auto;
+            border-radius: 4px;
+        }
+        .correct{
+            background-color: lightgreen;
+            color: black;
+        }
+        .incorrect{
+            background-color: lightcoral;
+            color: black;
+        }
+    </style>
+    <div id="questions" class="questions">
+        <h2 id="question">Your questions</h2>
+        <div id="answers"></div>
+        <button id="next-btn" class="nxt-btn">Next</button>
+
+
+    </div>
+    <script>
+        const questions = [
+            {
+                question:"Who is the PM of india",
+                answers:[
+                    "MK-STALIN",
+                    "MODI JI*",
+                    "SEEMAN",
+                    "TVK-VIJAY",
+                ]
+            },
+            {
+                question:"Who is next CM of TAMILNADU",
+                answers:[
+                    "SEEMAN",
+                    "EDAPANI-PALANISAMI",
+                    "MK-STALIN",
+                    "THALAPATHY-VIJAY*",
+                ]
+            },
+            {
+                question:"Which Party Rulling in India",
+                answers:[
+                    "TVK",
+                    "DMK",
+                    "BJP*",
+                    "ADMK",
+                ]
+            },
+            {
+                question:"Which Party Called (THEYASAKTHI) In This List",
+                answers:[
+                    "TVK",
+                    "DMK*",
+                    "BJP",
+                    "ADMK",
+                ]
+            },
+            {
+                question:"Who Is The Current CM Of Tamilnadu ",
+                answers:[
+                    "Vijay",
+                    "Udayanethi-Stalin",
+                    "Stalin*",
+                    "Modi",
+                ]
+            }
+
+        ]
+        const questionelement = document.getElementById("question");
+        const nextbutton = document.getElementById("next-btn");
+        const answerbutton = document.getElementById("answers");
+        console.log(answerbutton)
+        let currentquestionindex = 0;
+        let score = 0;
+        nextbutton.disabled = true;
+        // let button;
+
+        function startQuiz(){
+            nextbutton.disabled = true;
+            nextbutton.textContent = "Next";
+            nextbutton.removeEventListener("click",startQuiz)
+            currentquestionindex = 0;
+            score = 0;
+            loadquestions();
+            
+        }
+
+        function loadquestions(){
+            const currentquestion = questions[currentquestionindex];
+            questionelement.textContent = currentquestion.question;
+            currentquestion.answers.forEach(element => {
+                const checking = element.includes("*");
+                const button = document.createElement("button");
+                button.textContent = element.replace('*',"");
+                button.classList.add("btn");
+                answerbutton.appendChild(button);
+                console.log(element);
+                console.log(checking);
+                if(checking){
+                    button.dataset.correct = checking;
+                }
+                button.addEventListener("click", selectanswer);
+            });
+
+        }
+        function selectanswer(e){
+            const ansbtn = Array.from(answerbutton.children);
+            for(let bttn of ansbtn){
+                bttn.disabled = true;
+            }
+            const selectedbutton = e.target;
+            const selectediscorrect = selectedbutton.dataset.correct === "true";
+            if(selectediscorrect){
+                selectedbutton.classList.add("correct");
+                score++;
+            }else{
+                selectedbutton.classList.add("incorrect");
+                answercalling();
+            }
+            function answercalling(){
+                Array.from(answerbutton.children).forEach(btn => {
+                    const correctbtn = btn.dataset.correct;
+                    if(correctbtn){
+                        btn.classList.add("correct");
+                    }
+                })
+            }
+            // Array.from(answerbutton.children).forEach(btn => {
+            //     const iscorrect = btn.dataset.correct;
+            //     if(iscorrect){
+            //         btn.classList.add("correct");
+            //     }
+            //     else{
+            //         btn.classList.add("incorrect");
+            //     }
+            //     btn.disable = true;
+            // })
+            nextbutton.disabled = false;
+
+        }
+        nextbutton.addEventListener("click",() => {
+            // nextbutton.disabled = false;
+            currentquestionindex++;
+            resetQA();
+            if(currentquestionindex < questions.length){
+                nextbutton.disabled = true;
+                loadquestions();
+            }else{
+
+                showscore();
+            }
+        });
+        function showscore(){
+            questionelement.textContent = `your score is ${questions.length} out of ${score} `
+            nextbutton.textContent = "Play Again";
+            nextbutton.addEventListener("click",startQuiz)
+        }
+        function resetQA(){
+
+            while (answerbutton.firstChild) {
+                answerbutton.removeChild(answerbutton.firstChild);
+                
+            }
+        }
+
+        startQuiz()
+    </script>
+</body>
+</html>

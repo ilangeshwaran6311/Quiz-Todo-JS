@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+</head>
+<body>
+    <style>
+        .quiz-container{
+            max-width: 400px;
+            margin: 50px auto;
+            text-align:center;
+            padding: 20px;
+            border: 2px solid blanchedalmond;
+            border-radius: 5px;
+        }
+        .next-btn{
+             background-color: lightblue;
+             color:white;
+             padding: 10px;
+             border: none;
+             border-radius: 4px;
+             width: 100%;
+             margin: 10px 0; 
+        }
+        .btn{
+             background-color: rgba(245, 245, 220, 0.884);
+             color: black;
+             padding: 10px;
+             border: none;
+             border-radius: 4px;
+             width: 100%;
+             margin: 10px 0; 
+        }
+        .correct{
+            background-color: lightgreen;
+        }
+        .incorrect{
+            background-color:lightcoral;
+        }
+    </style>
+    <div class="quiz-container">
+        <h2 id="questions"> Qustion list</h2>
+        <div id="answers"></div>
+        <button id="nxt-btn" class="next-btn">Next</button>
+
+
+    </div>
+    <script>
+        const questions =[
+            {
+                question:"Which keyword declares a constant variable",
+                answers:[
+                    {text:'let',correct:false},
+                    {text:'var',correct:false},
+                    {text:'const',correct:true},
+                    {text:'static',correct:false},
+
+                ]
+            },
+            {
+              question:"Which object convert JSON data into javascript object",
+                answers:[
+                    {text:'JSON-stringify',correct:false},
+                    {text:'JSON-parse',correct:true},
+                    {text:'JSON-convert',correct:false},
+                    {text:'JSON-objectify',correct:false},
+
+                ]  
+            },
+            {
+                question:"Which are the following premitive data type",
+                answers:[
+                    {text:'Array',correct:false},
+                    {text:'Object',correct:false},
+                    {text:'String',correct:true},
+                    {text:'Function',correct:false},
+
+                ]
+            },
+            {
+                question:"Which keyword used for defining a function in javascript",
+                answers:[
+                    {text:'function',correct:true},
+                    {text:'func',correct:false},
+                    {text:'define',correct:false},
+                    {text:'method',correct:false},
+
+                ]
+            },
+            {
+                question:"Which keyword used for declare single line comment",
+                answers:[
+                    {text:'//',correct:true},
+                    {text:'/*',correct:false},
+                    {text:'#',correct:false},
+                    {text:'<--',correct:false},
+
+                ]
+            }
+        ]
+        const questionelement = document.getElementById("questions");
+        const nextbutton = document.getElementById("nxt-btn");
+        const answersbutton = document.getElementById("answers");
+        let currentquestionindex = 0;
+        let score = 0;
+        nextbutton.disabled = true;
+
+
+        function startquize(){
+            nextbutton.disabled = true;
+            nextbutton.removeEventListener("click",startquize)
+            currentquestionindex = 0;
+            score = 0;
+            showquestion();
+        }
+        function showquestion(){
+            // restquestion();
+            const currentquestions = questions[currentquestionindex];
+            questionelement.textContent = currentquestions.question;
+            currentquestions.answers.forEach(ans => {
+                const button = document.createElement("button");
+                button.textContent = ans.text;
+                button.classList.add("btn");
+                answersbutton.appendChild(button);
+                if (ans.correct) {
+                    button.dataset.correct = ans.correct;
+
+                }
+                button.addEventListener('click',selectanswers)
+                
+            });
+
+        }
+        function selectanswers(e){
+            const selectedbutton = e.target;
+            const selectediscorrect = selectedbutton.dataset.correct === 'true'
+            if(selectediscorrect){
+                score++;
+            }
+            Array.from(answersbutton.children).forEach(btn => {
+                const iscorrect = btn.dataset.correct;
+                if(iscorrect){
+                    btn.classList.add("correct");
+                }else{
+                    btn.classList.add("incorrect");
+                }
+                // btn.disable = true;
+            })
+            nextbutton.disabled = false;
+        }
+        nextbutton.addEventListener('click', () => {
+            currentquestionindex++;
+            resetstate();
+            if(currentquestionindex < questions.length){
+                showquestion();
+            }else{
+                showscore();
+            }
+        })
+        function showscore(){
+            questionelement.textContent = ` Your Score ${score} out of ${questions.length} `
+            nextbutton.disabled = false;
+            nextbutton.textContent = "Play Again";
+            nextbutton.addEventListener("click", startquize);
+        }
+        function resetstate(){
+            nextbutton.disabled = true;
+            while(answersbutton.firstChild){ 
+                answersbutton.removeChild(answersbutton.firstChild);
+            }
+        }
+        startquize(); 
+    </script>
+
+</body>
+</html>
